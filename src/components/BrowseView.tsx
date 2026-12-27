@@ -6,6 +6,8 @@ import Navbar, { type NavFilter } from "./Navbar";
 import HeroBillboard from "./HeroBillboard";
 import CategoryRow from "./CategoryRow";
 import MovieCard from "./MovieCard";
+import DetailModal from "./DetailModal";
+import TrailerModal from "./TrailerModal";
 import styles from "./BrowseView.module.css";
 
 interface BrowseViewProps {
@@ -24,7 +26,11 @@ export default function BrowseView({
   const [searchResults, setSearchResults] = useState<MediaItem[]>([]);
   const [searching, setSearching] = useState(false);
   const [myList, setMyList] = useState<MediaItem[]>([]);
-  const [selectedNotice, setSelectedNotice] = useState<string | null>(null);
+  const [detailItem, setDetailItem] = useState<MediaItem | null>(null);
+  const [trailerState, setTrailerState] = useState<{
+    item: MediaItem;
+    trailerKey?: string | null;
+  } | null>(null);
 
   const handleSearchChange = (value: string) => {
     setSearchQuery(value);
@@ -84,11 +90,11 @@ export default function BrowseView({
   };
 
   const handleSelect = (item: MediaItem) => {
-    setSelectedNotice(`Selected "${item.title}" — Detail Modal coming in Step 4!`);
+    setDetailItem(item);
   };
 
-  const handlePlay = (item: MediaItem) => {
-    setSelectedNotice(`Playing "${item.title}" — Trailer Player coming in Step 4!`);
+  const handlePlay = (item: MediaItem, trailerKey?: string | null) => {
+    setTrailerState({ item, trailerKey });
   };
 
   const visibleRows = useMemo(() => {
@@ -117,20 +123,6 @@ export default function BrowseView({
         onSearchChange={handleSearchChange}
         myListCount={myList.length}
       />
-
-      {selectedNotice && (
-        <div className={styles.toast} role="status">
-          <span>{selectedNotice}</span>
-          <button
-            type="button"
-            className={styles.toastClose}
-            onClick={() => setSelectedNotice(null)}
-            aria-label="Dismiss notice"
-          >
-            ✕
-          </button>
-        </div>
-      )}
 
       <main className={styles.main}>
         {isSearching ? (
@@ -214,6 +206,27 @@ export default function BrowseView({
           </>
         )}
       </main>
+
+      {detailItem && (
+        <DetailModal
+          key={`${detailItem.media_type}-${detailItem.id}`}
+          item={detailItem}
+          inMyList={isInMyList(detailItem)}
+          onClose={() => setDetailItem(null)}
+          onPlay={(item, key) => handlePlay(item, key)}
+          onToggleList={handleToggleList}
+          onSelectSimilar={(sim) => setDetailItem(sim)}
+        />
+      )}
+
+      {trailerState && (
+        <TrailerModal
+          key={`trailer-${trailerState.item.media_type}-${trailerState.item.id}`}
+          item={trailerState.item}
+          initialTrailerKey={trailerState.trailerKey}
+          onClose={() => setTrailerState(null)}
+        />
+      )}
 
       <footer className={styles.footer}>
         <p>
