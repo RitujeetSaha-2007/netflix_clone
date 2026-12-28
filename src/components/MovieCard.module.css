@@ -50,6 +50,31 @@
   background: linear-gradient(135deg, #2b0b0e, #181818);
 }
 
+.restingBar {
+  position: absolute;
+  inset: auto 0 0 0;
+  padding: 1.5rem 0.65rem 0.5rem;
+  background: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, 0.85) 100%);
+  pointer-events: none;
+  transition: opacity var(--transition-fast);
+}
+
+.restingTitle {
+  display: block;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
+}
+
+.card:hover .restingBar,
+.mediaWrap:focus-within .restingBar {
+  opacity: 0;
+}
+
 .overlay {
   position: absolute;
   inset: 0;

@@ -15,33 +15,6 @@ export const TMDB_GENRES: Genre[] = [
   { id: 53, name: "Thriller" },
 ];
 
-function makeSvgArtwork(
-  title: string,
-  accentA: string,
-  accentB: string,
-  width: number,
-  height: number
-): string {
-  const safeTitle = title
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">
-    <defs>
-      <linearGradient id="g" x1="0%" y1="0%" x2="100%" y2="100%">
-        <stop offset="0%" stop-color="${accentA}"/>
-        <stop offset="55%" stop-color="#141414"/>
-        <stop offset="100%" stop-color="${accentB}"/>
-      </linearGradient>
-    </defs>
-    <rect width="${width}" height="${height}" fill="url(#g)"/>
-    <circle cx="${Math.round(width * 0.78)}" cy="${Math.round(height * 0.22)}" r="${Math.round(width * 0.22)}" fill="${accentB}" fill-opacity="0.16"/>
-    <text x="${Math.round(width * 0.08)}" y="${Math.round(height * 0.84)}" fill="#ffffff" font-family="Arial, sans-serif" font-weight="800" font-size="${Math.round(width * 0.075)}">${safeTitle}</text>
-  </svg>`;
-  return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
-}
-
 interface SeedEntry {
   id: number;
   media_type: MediaType;
@@ -50,8 +23,7 @@ interface SeedEntry {
   release_date: string;
   vote_average: number;
   genre_ids: number[];
-  accentA: string;
-  accentB: string;
+  artwork: string;
   trailerKey: string;
 }
 
@@ -65,8 +37,7 @@ const SEED_CATALOG: SeedEntry[] = [
     release_date: "2025-11-14",
     vote_average: 8.7,
     genre_ids: [53, 878, 28],
-    accentA: "#3b0a12",
-    accentB: "#e50914",
+    artwork: "/posters/shadow-protocol.jpg",
     trailerKey: "dQw4w9WgXcQ",
   },
   {
@@ -78,8 +49,7 @@ const SEED_CATALOG: SeedEntry[] = [
     release_date: "2025-08-22",
     vote_average: 8.4,
     genre_ids: [878, 28, 12],
-    accentA: "#0b2239",
-    accentB: "#1f6feb",
+    artwork: "/posters/neon-meridian.jpg",
     trailerKey: "dQw4w9WgXcQ",
   },
   {
@@ -91,8 +61,7 @@ const SEED_CATALOG: SeedEntry[] = [
     release_date: "2024-10-03",
     vote_average: 8.9,
     genre_ids: [18, 14, 9648],
-    accentA: "#2b1b0e",
-    accentB: "#b45309",
+    artwork: "/posters/obsidian-crown.jpg",
     trailerKey: "dQw4w9WgXcQ",
   },
   {
@@ -104,8 +73,7 @@ const SEED_CATALOG: SeedEntry[] = [
     release_date: "2025-04-18",
     vote_average: 8.1,
     genre_ids: [28, 53, 80],
-    accentA: "#2c0d0d",
-    accentB: "#dc2626",
+    artwork: "/posters/zero-hour-express.jpg",
     trailerKey: "dQw4w9WgXcQ",
   },
   {
@@ -117,8 +85,7 @@ const SEED_CATALOG: SeedEntry[] = [
     release_date: "2024-06-11",
     vote_average: 7.9,
     genre_ids: [35, 18],
-    accentA: "#1e293b",
-    accentB: "#f59e0b",
+    artwork: "/posters/late-night-lisbon.jpg",
     trailerKey: "dQw4w9WgXcQ",
   },
   {
@@ -130,8 +97,7 @@ const SEED_CATALOG: SeedEntry[] = [
     release_date: "2025-01-29",
     vote_average: 8.5,
     genre_ids: [9648, 878, 27],
-    accentA: "#082f49",
-    accentB: "#06b6d4",
+    artwork: "/posters/signal-44.jpg",
     trailerKey: "dQw4w9WgXcQ",
   },
   {
@@ -143,8 +109,7 @@ const SEED_CATALOG: SeedEntry[] = [
     release_date: "2024-09-05",
     vote_average: 8.2,
     genre_ids: [80, 18, 53],
-    accentA: "#1f2937",
-    accentB: "#10b981",
+    artwork: "/posters/paper-empire.jpg",
     trailerKey: "dQw4w9WgXcQ",
   },
   {
@@ -156,8 +121,7 @@ const SEED_CATALOG: SeedEntry[] = [
     release_date: "2025-03-12",
     vote_average: 8.6,
     genre_ids: [99, 878],
-    accentA: "#111827",
-    accentB: "#38bdf8",
+    artwork: "/posters/orbiting-home.jpg",
     trailerKey: "dQw4w9WgXcQ",
   },
   {
@@ -169,8 +133,7 @@ const SEED_CATALOG: SeedEntry[] = [
     release_date: "2025-02-07",
     vote_average: 7.8,
     genre_ids: [35, 80],
-    accentA: "#2e1065",
-    accentB: "#ec4899",
+    artwork: "/posters/roommates-alibis.jpg",
     trailerKey: "dQw4w9WgXcQ",
   },
   {
@@ -182,8 +145,7 @@ const SEED_CATALOG: SeedEntry[] = [
     release_date: "2024-12-19",
     vote_average: 8.0,
     genre_ids: [28, 12, 53],
-    accentA: "#0f172a",
-    accentB: "#ef4444",
+    artwork: "/posters/crimson-tideway.jpg",
     trailerKey: "dQw4w9WgXcQ",
   },
 ];
@@ -193,8 +155,8 @@ export const FALLBACK_ITEMS: MediaItem[] = SEED_CATALOG.map((item) => ({
   media_type: item.media_type,
   title: item.title,
   overview: item.overview,
-  poster_path: makeSvgArtwork(item.title, item.accentA, item.accentB, 500, 750),
-  backdrop_path: makeSvgArtwork(item.title, item.accentA, item.accentB, 1280, 720),
+  poster_path: item.artwork,
+  backdrop_path: item.artwork,
   release_date: item.release_date,
   vote_average: item.vote_average,
   vote_count: 1420 + (item.id % 500),

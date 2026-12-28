@@ -54,6 +54,10 @@ export default function MovieCard({
           <div className={styles.fallback}>{item.title}</div>
         )}
 
+        <div className={styles.restingBar}>
+          <span className={styles.restingTitle}>{item.title}</span>
+        </div>
+
         <div className={styles.overlay}>
           <div className={styles.actions} onClick={(e) => e.stopPropagation()}>
             <button

@@ -27,7 +27,7 @@ export function getImageUrl(
   size: "w300" | "w500" | "w780" | "original" = "w500"
 ): string | null {
   if (!path) return null;
-  if (path.startsWith("data:") || path.startsWith("http")) {
+  if (path.startsWith("data:") || path.startsWith("http") || path.startsWith("/posters/")) {
     return path;
   }
   return `${DEFAULT_IMAGE_BASE}/${size}${path}`;
