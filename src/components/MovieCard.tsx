@@ -1,8 +1,10 @@
 "use client";
 
 import Image from "next/image";
+import { useState } from "react";
 import type { MediaItem } from "@/types/tmdb";
 import { getImageUrl } from "@/lib/tmdb";
+import { getGenreNames } from "@/lib/genres";
 import styles from "./MovieCard.module.css";
 
 interface MovieCardProps {
@@ -24,11 +26,18 @@ export default function MovieCard({
   onPlay,
   onToggleList,
 }: MovieCardProps) {
+  const [liked, setLiked] = useState(false);
+
   const imageUrl =
     getImageUrl(item.backdrop_path, "w500") ??
     getImageUrl(item.poster_path, "w500");
-  const matchPercent = Math.min(99, Math.max(65, Math.round(item.vote_average * 10)));
-  const year = item.release_date ? item.release_date.slice(0, 4) : "";
+  const matchPercent = Math.min(
+    99,
+    Math.max(68, Math.round(item.vote_average * 10))
+  );
+  const year = item.release_date ? item.release_date.slice(0, 4) : "2025";
+  const genres = getGenreNames(item.genre_ids, 2);
+  const ratingText = item.vote_average > 0 ? item.vote_average.toFixed(1) : "8.2";
 
   return (
     <article
@@ -41,7 +50,7 @@ export default function MovieCard({
       )}
 
       <div
-        className={styles.mediaWrap}
+        className={styles.shell}
         onClick={() => onSelect(item)}
         role="button"
         tabIndex={0}
@@ -53,31 +62,62 @@ export default function MovieCard({
         }}
         aria-label={`Open details for ${item.title}`}
       >
-        {imageUrl ? (
-          <Image
-            src={imageUrl}
-            alt={item.title}
-            fill
-            sizes="(max-width: 720px) 50vw, 270px"
-            unoptimized={imageUrl.startsWith("data:")}
-            className={styles.image}
-          />
-        ) : (
-          <div className={styles.fallback}>{item.title}</div>
-        )}
+        <div className={styles.mediaWrap}>
+          {imageUrl ? (
+            <Image
+              src={imageUrl}
+              alt={item.title}
+              fill
+              sizes="(max-width: 720px) 50vw, 290px"
+              unoptimized={imageUrl.startsWith("data:")}
+              className={styles.image}
+            />
+          ) : (
+            <div className={styles.fallback}>{item.title}</div>
+          )}
 
-        {item.media_type === "tv" && (
-          <span className={styles.nBadge} aria-hidden="true">
-            N
-          </span>
-        )}
+          <div className={styles.topBadges}>
+            {item.media_type === "tv" ? (
+              <span className={styles.nPill}>
+                <span className={styles.nLetter}>N</span> SERIES
+              </span>
+            ) : (
+              <span className={styles.typePill}>FILM</span>
+            )}
+            <span className={styles.ratingPill}>★ {ratingText}</span>
+          </div>
 
-        <div className={styles.restingBar}>
-          <span className={styles.restingTitle}>{item.title}</span>
+          <div className={styles.restingOverlay}>
+            <h3 className={styles.restingTitle}>{item.title}</h3>
+            <p className={styles.restingMeta}>
+              <span>{year}</span>
+              {genres.length > 0 && (
+                <>
+                  <span className={styles.dot}>·</span>
+                  <span>{genres.join(" · ")}</span>
+                </>
+              )}
+            </p>
+          </div>
+
+          {progressPercent !== undefined && progressPercent > 0 && (
+            <div
+              className={styles.progressTrack}
+              aria-label={`${progressPercent}% watched`}
+            >
+              <div
+                className={styles.progressFill}
+                style={{ width: `${Math.min(100, progressPercent)}%` }}
+              />
+            </div>
+          )}
         </div>
 
-        <div className={styles.overlay}>
-          <div className={styles.actions} onClick={(e) => e.stopPropagation()}>
+        <div
+          className={styles.hoverDrawer}
+          onClick={(e) => e.stopPropagation()}
+        >
+          <div className={styles.actions}>
             <button
               type="button"
               className={`${styles.circleBtn} ${styles.playBtn}`}
@@ -90,12 +130,22 @@ export default function MovieCard({
 
             <button
               type="button"
-              className={styles.circleBtn}
+              className={`${styles.circleBtn} ${inMyList ? styles.activeBtn : ""}`}
               onClick={() => onToggleList(item)}
               aria-label={inMyList ? "Remove from My List" : "Add to My List"}
               title={inMyList ? "Remove from My List" : "Add to My List"}
             >
               {inMyList ? "✓" : "+"}
+            </button>
+
+            <button
+              type="button"
+              className={`${styles.circleBtn} ${liked ? styles.activeBtn : ""}`}
+              onClick={() => setLiked((prev) => !prev)}
+              aria-label={liked ? "Unlike" : "Like"}
+              title={liked ? "Liked" : "I like this"}
+            >
+              {liked ? "♥" : "♡"}
             </button>
 
             <button
@@ -109,24 +159,24 @@ export default function MovieCard({
             </button>
           </div>
 
-          <h3 className={styles.title}>{item.title}</h3>
-          <div className={styles.meta}>
+          <div className={styles.drawerMeta}>
             <span className={styles.match}>{matchPercent}% Match</span>
-            {year && <span>{year}</span>}
-            <span className={styles.type}>
-              {item.media_type === "tv" ? "TV" : "Movie"}
-            </span>
+            <span className={styles.maturity}>16+</span>
+            <span>{year}</span>
+            <span className={styles.hdTag}>HD</span>
           </div>
-        </div>
 
-        {progressPercent !== undefined && progressPercent > 0 && (
-          <div className={styles.progressTrack} aria-label={`${progressPercent}% watched`}>
-            <div
-              className={styles.progressFill}
-              style={{ width: `${Math.min(100, progressPercent)}%` }}
-            />
-          </div>
-        )}
+          {genres.length > 0 && (
+            <div className={styles.genreRow}>
+              {genres.map((genre, i) => (
+                <span key={genre} className={styles.genreItem}>
+                  {i > 0 && <span className={styles.genreDot}>•</span>}
+                  {genre}
+                </span>
+              ))}
+            </div>
+          )}
+        </div>
       </div>
     </article>
   );
