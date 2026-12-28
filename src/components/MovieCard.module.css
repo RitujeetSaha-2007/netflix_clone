@@ -1,8 +1,26 @@
 .card {
   flex: 0 0 auto;
-  width: clamp(190px, 19vw, 270px);
+  width: clamp(195px, 19.5vw, 275px);
   position: relative;
   transition: transform var(--transition-smooth), z-index 0s;
+}
+
+.rankedCard {
+  display: flex;
+  align-items: center;
+  width: clamp(230px, 23vw, 315px);
+}
+
+.rankNumber {
+  font-family: var(--font-display), sans-serif;
+  font-size: clamp(4.2rem, 6.5vw, 5.8rem);
+  line-height: 0.85;
+  color: #141414;
+  -webkit-text-stroke: 2px rgba(255, 255, 255, 0.42);
+  margin-right: -0.55rem;
+  z-index: 1;
+  user-select: none;
+  flex-shrink: 0;
 }
 
 .card:hover {
@@ -12,17 +30,19 @@
 
 .mediaWrap {
   position: relative;
+  width: 100%;
   aspect-ratio: 16 / 9;
   border-radius: var(--radius-sm);
   overflow: hidden;
   background-color: var(--bg-surface);
   cursor: pointer;
   border: 1px solid var(--border-subtle);
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5);
+  z-index: 2;
 }
 
 .card:hover .mediaWrap {
-  border-color: var(--border-strong);
+  border-color: rgba(255, 255, 255, 0.35);
   box-shadow: var(--shadow-card);
 }
 
@@ -34,7 +54,7 @@
 }
 
 .card:hover .image {
-  filter: brightness(0.6);
+  filter: brightness(0.58);
 }
 
 .fallback {
@@ -50,11 +70,24 @@
   background: linear-gradient(135deg, #2b0b0e, #181818);
 }
 
+.nBadge {
+  position: absolute;
+  top: 7px;
+  left: 8px;
+  z-index: 3;
+  font-family: var(--font-display), sans-serif;
+  font-size: 1.05rem;
+  line-height: 1;
+  color: var(--brand-red);
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.95);
+  pointer-events: none;
+}
+
 .restingBar {
   position: absolute;
   inset: auto 0 0 0;
-  padding: 1.5rem 0.65rem 0.5rem;
-  background: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, 0.85) 100%);
+  padding: 1.75rem 0.65rem 0.5rem;
+  background: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, 0.88) 100%);
   pointer-events: none;
   transition: opacity var(--transition-fast);
 }
@@ -67,7 +100,7 @@
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.95);
 }
 
 .card:hover .restingBar,
@@ -83,7 +116,7 @@
   flex-direction: column;
   justify-content: flex-end;
   gap: 0.35rem;
-  background: linear-gradient(180deg, transparent 25%, rgba(0, 0, 0, 0.9) 100%);
+  background: linear-gradient(180deg, transparent 20%, rgba(0, 0, 0, 0.92) 100%);
   opacity: 0;
   transition: opacity var(--transition-fast);
 }
@@ -104,7 +137,7 @@
   height: 28px;
   border-radius: 50%;
   border: 1px solid rgba(255, 255, 255, 0.55);
-  background-color: rgba(20, 20, 20, 0.8);
+  background-color: rgba(20, 20, 20, 0.82);
   color: var(--text-primary);
   display: inline-flex;
   align-items: center;
@@ -156,4 +189,19 @@
   padding: 0 0.28rem;
   border-radius: 2px;
   font-size: 0.65rem;
+}
+
+.progressTrack {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3px;
+  background-color: rgba(255, 255, 255, 0.25);
+  z-index: 4;
+}
+
+.progressFill {
+  height: 100%;
+  background-color: var(--brand-red);
 }

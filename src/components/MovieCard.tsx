@@ -8,6 +8,8 @@ import styles from "./MovieCard.module.css";
 interface MovieCardProps {
   item: MediaItem;
   inMyList: boolean;
+  progressPercent?: number;
+  rankNumber?: number;
   onSelect: (item: MediaItem) => void;
   onPlay: (item: MediaItem) => void;
   onToggleList: (item: MediaItem) => void;
@@ -16,6 +18,8 @@ interface MovieCardProps {
 export default function MovieCard({
   item,
   inMyList,
+  progressPercent,
+  rankNumber,
   onSelect,
   onPlay,
   onToggleList,
@@ -27,7 +31,15 @@ export default function MovieCard({
   const year = item.release_date ? item.release_date.slice(0, 4) : "";
 
   return (
-    <article className={styles.card}>
+    <article
+      className={`${styles.card} ${rankNumber ? styles.rankedCard : ""}`}
+    >
+      {rankNumber !== undefined && (
+        <span className={styles.rankNumber} aria-hidden="true">
+          {rankNumber}
+        </span>
+      )}
+
       <div
         className={styles.mediaWrap}
         onClick={() => onSelect(item)}
@@ -52,6 +64,12 @@ export default function MovieCard({
           />
         ) : (
           <div className={styles.fallback}>{item.title}</div>
+        )}
+
+        {item.media_type === "tv" && (
+          <span className={styles.nBadge} aria-hidden="true">
+            N
+          </span>
         )}
 
         <div className={styles.restingBar}>
@@ -100,6 +118,15 @@ export default function MovieCard({
             </span>
           </div>
         </div>
+
+        {progressPercent !== undefined && progressPercent > 0 && (
+          <div className={styles.progressTrack} aria-label={`${progressPercent}% watched`}>
+            <div
+              className={styles.progressFill}
+              style={{ width: `${Math.min(100, progressPercent)}%` }}
+            />
+          </div>
+        )}
       </div>
     </article>
   );
