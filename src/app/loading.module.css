@@ -1,0 +1,109 @@
+.shell {
+  min-height: 100vh;
+  background-color: var(--bg-primary);
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+  padding-bottom: 4rem;
+}
+
+.shimmer {
+  background: linear-gradient(
+    90deg,
+    var(--bg-elevated) 25%,
+    var(--bg-surface) 50%,
+    var(--bg-elevated) 75%
+  );
+  background-size: 200% 100%;
+  animation: pulse 1.4s ease-in-out infinite;
+  border-radius: var(--radius-sm);
+}
+
+@keyframes pulse {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+.heroSkeleton {
+  min-height: clamp(420px, 68vh, 680px);
+  padding: calc(var(--nav-height) + 2rem) var(--page-padding-x) 4rem;
+  display: flex;
+  align-items: flex-end;
+  background-color: var(--bg-secondary);
+}
+
+.heroContent {
+  width: min(100%, 560px);
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.pill {
+  width: 140px;
+  height: 18px;
+}
+
+.title {
+  width: 75%;
+  height: 46px;
+}
+
+.line {
+  width: 100%;
+  height: 16px;
+}
+
+.lineShort {
+  width: 72%;
+  height: 16px;
+}
+
+.btnRow {
+  display: flex;
+  gap: 0.75rem;
+  margin-top: 0.5rem;
+}
+
+.btn {
+  width: 130px;
+  height: 42px;
+}
+
+.rows {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+  padding: 0 var(--page-padding-x);
+}
+
+.row {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.rowTitle {
+  width: 200px;
+  height: 22px;
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.65rem;
+}
+
+.card {
+  aspect-ratio: 16 / 9;
+}
+
+@media (max-width: 900px) {
+  .cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
