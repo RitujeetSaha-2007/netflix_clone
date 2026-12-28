@@ -156,6 +156,17 @@
   color: var(--text-secondary);
 }
 
+@keyframes dropdownIn {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
 .dropdown {
   position: absolute;
   top: calc(100% + 0.6rem);
@@ -167,6 +178,8 @@
   box-shadow: var(--shadow-modal);
   overflow: hidden;
   z-index: 50;
+  transform-origin: top right;
+  animation: dropdownIn 200ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .dropdownHeader {
