@@ -14,7 +14,6 @@ import {
   upsertContinueWatching,
 } from "@/lib/profile-store";
 import { getBecauseYouWatched } from "@/lib/recommendations";
-import { getImageUrl } from "@/lib/tmdb";
 import Navbar, { type NavFilter } from "./Navbar";
 import HeroBillboard from "./HeroBillboard";
 import CategoryRow from "./CategoryRow";
@@ -324,18 +323,13 @@ export default function BrowseView({
   }
 
   const isSearching = searchQuery.trim().length > 0;
-  const ambientUrl = hoveredItem
-    ? getImageUrl(hoveredItem.backdrop_path, "w500") ??
-      getImageUrl(hoveredItem.poster_path, "w500")
-    : null;
 
   return (
     <div className={styles.wrapper}>
       <div
         className={`${styles.ambientCanvas} ${
-          ambientUrl ? styles.ambientActive : ""
+          hoveredItem ? styles.ambientActive : ""
         }`}
-        style={ambientUrl ? { backgroundImage: `url(${ambientUrl})` } : undefined}
         aria-hidden="true"
       />
 

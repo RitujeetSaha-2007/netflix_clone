@@ -4,7 +4,7 @@
   position: relative;
   z-index: 1;
   will-change: transform;
-  transition: transform 380ms cubic-bezier(0.22, 1, 0.36, 1), z-index 0s;
+  transition: transform 200ms cubic-bezier(0.2, 0, 0, 1);
 }
 
 .rankedCard {
@@ -23,34 +23,38 @@
   z-index: 1;
   user-select: none;
   flex-shrink: 0;
-  transition: transform 380ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .card:hover,
 .card:focus-within {
-  transform: scale(1.09);
+  transform: scale(1.08);
   z-index: 25;
 }
 
+/* Fast GPU-composited 4-sided glow (no expensive CSS blur filter) */
 .ambilight {
   position: absolute;
-  inset: -16px;
-  border-radius: 20px;
-  background-size: cover;
-  background-position: center;
-  filter: blur(22px) saturate(2.2) brightness(1.3);
+  inset: -4px;
+  border-radius: 12px;
+  background: radial-gradient(
+    circle at 50% 50%,
+    rgba(229, 9, 20, 0.55) 0%,
+    rgba(255, 255, 255, 0.22) 55%,
+    transparent 75%
+  );
+  box-shadow:
+    0 0 22px rgba(229, 9, 20, 0.45),
+    0 0 42px rgba(255, 255, 255, 0.16);
   opacity: 0;
-  transform: scale(0.94);
   z-index: 0;
   pointer-events: none;
-  transition: opacity 380ms cubic-bezier(0.22, 1, 0.36, 1),
-    transform 380ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity;
+  transition: opacity 180ms ease-out;
 }
 
 .card:hover .ambilight,
 .card:focus-within .ambilight {
-  opacity: 0.95;
-  transform: scale(1.04);
+  opacity: 1;
 }
 
 .shell {
@@ -59,20 +63,16 @@
   border-radius: 8px;
   overflow: hidden;
   background-color: #181818;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.55);
   cursor: pointer;
   z-index: 2;
-  transition: border-color 320ms ease, box-shadow 380ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition: border-color 180ms ease-out;
 }
 
 .card:hover .shell,
 .card:focus-within .shell {
-  border-color: rgba(255, 255, 255, 0.45);
-  box-shadow:
-    0 0 24px rgba(255, 255, 255, 0.16),
-    0 0 44px rgba(229, 9, 20, 0.22),
-    0 20px 44px rgba(0, 0, 0, 0.88);
+  border-color: rgba(255, 255, 255, 0.5);
 }
 
 .mediaWrap {
@@ -87,12 +87,12 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform 480ms cubic-bezier(0.16, 1, 0.3, 1), filter 320ms ease;
+  transition: transform 240ms cubic-bezier(0.2, 0, 0, 1), opacity 180ms ease;
 }
 
 .card:hover .image {
-  transform: scale(1.05);
-  filter: brightness(0.92);
+  transform: scale(1.04);
+  opacity: 0.45;
 }
 
 .fallback {
@@ -131,10 +131,9 @@
   font-size: 0.62rem;
   font-weight: 700;
   letter-spacing: 0.08em;
-  background-color: rgba(12, 12, 12, 0.68);
-  backdrop-filter: blur(8px);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  color: rgba(255, 255, 255, 0.9);
+  background-color: rgba(12, 12, 12, 0.84);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: rgba(255, 255, 255, 0.92);
 }
 
 .nLetter {
@@ -152,15 +151,20 @@
 .restingOverlay {
   position: absolute;
   inset: auto 0 0 0;
-  padding: 2.2rem 0.75rem 0.6rem;
+  padding: 2rem 0.75rem 0.55rem;
   background: linear-gradient(
     180deg,
     transparent 0%,
-    rgba(14, 14, 14, 0.72) 48%,
+    rgba(14, 14, 14, 0.75) 50%,
     rgba(14, 14, 14, 0.96) 100%
   );
   pointer-events: none;
-  transition: opacity 280ms ease;
+  transition: opacity 150ms ease;
+}
+
+.card:hover .restingOverlay,
+.card:focus-within .restingOverlay {
+  opacity: 0;
 }
 
 .restingTitle {
@@ -204,34 +208,36 @@
   background-color: var(--brand-red);
 }
 
-/* Netflix-style Info Drawer revealed on hover via smooth grid-template-rows */
+/* Zero-reflow GPU-composited hover drawer */
 .hoverDrawer {
-  display: grid;
-  grid-template-rows: 0fr;
+  position: absolute;
+  inset: auto 0 0 0;
+  z-index: 5;
+  padding: 1.5rem 0.75rem 0.7rem;
+  background: linear-gradient(
+    180deg,
+    transparent 0%,
+    rgba(16, 16, 16, 0.88) 32%,
+    rgba(16, 16, 16, 0.98) 100%
+  );
   opacity: 0;
-  background: linear-gradient(180deg, #1a1a1a 0%, #141414 100%);
-  transition: grid-template-rows 380ms cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 300ms ease;
-}
-
-.drawerInner {
-  overflow: hidden;
-  padding: 0 0.8rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.45rem;
-  transition: padding 380ms cubic-bezier(0.22, 1, 0.36, 1);
+  transform: translateY(8px);
+  pointer-events: none;
+  will-change: opacity, transform;
+  transition: opacity 180ms ease-out, transform 200ms cubic-bezier(0.2, 0, 0, 1);
 }
 
 .card:hover .hoverDrawer,
 .card:focus-within .hoverDrawer {
-  grid-template-rows: 1fr;
   opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
 }
 
-.card:hover .drawerInner,
-.card:focus-within .drawerInner {
-  padding: 0.65rem 0.8rem 0.75rem;
+.drawerInner {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
 }
 
 .actions {
@@ -244,22 +250,22 @@
   width: 28px;
   height: 28px;
   border-radius: 50%;
-  border: 1.5px solid rgba(255, 255, 255, 0.45);
-  background-color: rgba(255, 255, 255, 0.06);
+  border: 1.5px solid rgba(255, 255, 255, 0.55);
+  background-color: rgba(20, 20, 20, 0.85);
   color: var(--text-primary);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   font-size: 0.75rem;
   font-weight: 700;
-  transition: transform var(--transition-fast), border-color var(--transition-fast),
-    background-color var(--transition-fast);
+  transition: transform 140ms ease, border-color 140ms ease,
+    background-color 140ms ease;
 }
 
 .circleBtn:hover {
   transform: scale(1.1);
   border-color: var(--text-primary);
-  background-color: rgba(255, 255, 255, 0.14);
+  background-color: rgba(255, 255, 255, 0.16);
 }
 
 .playBtn {
@@ -298,7 +304,7 @@
 .hdTag {
   font-size: 0.62rem;
   padding: 0.02rem 0.3rem;
-  border: 1px solid rgba(255, 255, 255, 0.3);
+  border: 1px solid rgba(255, 255, 255, 0.32);
   border-radius: 2px;
 }
 
