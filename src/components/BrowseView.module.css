@@ -1,11 +1,35 @@
 .wrapper {
+  position: relative;
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-  background-color: var(--bg-primary);
+  background:
+    radial-gradient(ellipse 75% 45% at 15% 18%, rgba(229, 9, 20, 0.14) 0%, transparent 65%),
+    radial-gradient(ellipse 65% 50% at 85% 55%, rgba(37, 99, 235, 0.11) 0%, transparent 68%),
+    radial-gradient(ellipse 80% 45% at 50% 95%, rgba(217, 119, 6, 0.08) 0%, transparent 65%),
+    #0d0e12;
+  overflow-x: hidden;
+}
+
+.ambientCanvas {
+  position: fixed;
+  inset: -8%;
+  z-index: 0;
+  background-size: cover;
+  background-position: center;
+  filter: blur(110px) saturate(1.9) brightness(0.65);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 650ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.ambientActive {
+  opacity: 0.36;
 }
 
 .main {
+  position: relative;
+  z-index: 1;
   flex: 1;
 }
 

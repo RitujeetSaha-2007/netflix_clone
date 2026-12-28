@@ -15,6 +15,7 @@ interface CategoryRowProps {
   onSelect: (item: MediaItem) => void;
   onPlay: (item: MediaItem) => void;
   onToggleList: (item: MediaItem) => void;
+  onHoverItem?: (item: MediaItem | null) => void;
 }
 
 export default function CategoryRow({
@@ -27,6 +28,7 @@ export default function CategoryRow({
   onSelect,
   onPlay,
   onToggleList,
+  onHoverItem,
 }: CategoryRowProps) {
   const trackRef = useRef<HTMLDivElement>(null);
 
@@ -76,6 +78,7 @@ export default function CategoryRow({
                 onSelect={onSelect}
                 onPlay={onPlay}
                 onToggleList={onToggleList}
+                onHover={onHoverItem}
               />
             );
           })}

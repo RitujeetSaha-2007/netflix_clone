@@ -14,6 +14,7 @@ import {
   upsertContinueWatching,
 } from "@/lib/profile-store";
 import { getBecauseYouWatched } from "@/lib/recommendations";
+import { getImageUrl } from "@/lib/tmdb";
 import Navbar, { type NavFilter } from "./Navbar";
 import HeroBillboard from "./HeroBillboard";
 import CategoryRow from "./CategoryRow";
@@ -66,6 +67,7 @@ export default function BrowseView({
   const [searchResults, setSearchResults] = useState<MediaItem[]>([]);
   const [searching, setSearching] = useState(false);
   const [detailItem, setDetailItem] = useState<MediaItem | null>(null);
+  const [hoveredItem, setHoveredItem] = useState<MediaItem | null>(null);
   const [trailerState, setTrailerState] = useState<{
     item: MediaItem;
     trailerKey?: string | null;
@@ -322,9 +324,21 @@ export default function BrowseView({
   }
 
   const isSearching = searchQuery.trim().length > 0;
+  const ambientUrl = hoveredItem
+    ? getImageUrl(hoveredItem.backdrop_path, "w500") ??
+      getImageUrl(hoveredItem.poster_path, "w500")
+    : null;
 
   return (
     <div className={styles.wrapper}>
+      <div
+        className={`${styles.ambientCanvas} ${
+          ambientUrl ? styles.ambientActive : ""
+        }`}
+        style={ambientUrl ? { backgroundImage: `url(${ambientUrl})` } : undefined}
+        aria-hidden="true"
+      />
+
       <Navbar
         activeFilter={activeFilter}
         onFilterChange={setActiveFilter}
@@ -427,6 +441,7 @@ export default function BrowseView({
                       onSelect={handleSelect}
                       onPlay={handlePlay}
                       onToggleList={handleToggleList}
+                      onHoverItem={setHoveredItem}
                     />
                   ))}
                 </div>
