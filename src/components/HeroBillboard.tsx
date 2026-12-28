@@ -41,26 +41,33 @@ export default function HeroBillboard({
       <div className={styles.vignetteBottom} />
 
       <div className={styles.content}>
-        <div className={styles.metaRow}>
-          <span className={styles.brandTag}>
-            N {item.media_type === "tv" ? "SERIES" : "FILM"}
+        <div className={styles.seriesBadge}>
+          <span className={styles.nMark}>N</span>
+          <span className={styles.seriesLabel}>
+            {item.media_type === "tv" ? "SERIES" : "FILM"}
           </span>
-          <span className={styles.matchScore}>{matchPercent}% Match</span>
-          <span className={styles.year}>{year}</span>
-          <span className={styles.hdBadge}>4K HDR</span>
         </div>
 
         <h1 className={styles.title}>{item.title}</h1>
+
+        <div className={styles.metaRow}>
+          <span className={styles.matchScore}>{matchPercent}% Match</span>
+          <span className={styles.dot}>•</span>
+          <span className={styles.year}>{year}</span>
+          <span className={styles.hdBadge}>4K ULTRA HD</span>
+          <span className={styles.hdBadge}>5.1</span>
+        </div>
+
         <p className={styles.overview}>{item.overview}</p>
 
         <div className={styles.actions}>
           <button
             id="billboard-play-btn"
             type="button"
-            className="btn btn-primary"
+            className={`btn btn-primary ${styles.playAction}`}
             onClick={() => onPlay(item)}
           >
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
               <path d="M6 4l15 8-15 8V4z" />
             </svg>
             Play
@@ -72,7 +79,7 @@ export default function HeroBillboard({
             className="btn btn-secondary"
             onClick={() => onMoreInfo(item)}
           >
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
               <circle cx="12" cy="12" r="10" />
               <path d="M12 16v-4M12 8h.01" />
             </svg>
@@ -89,6 +96,10 @@ export default function HeroBillboard({
             {inMyList ? "✓ In My List" : "+ My List"}
           </button>
         </div>
+      </div>
+
+      <div className={styles.ageRating} aria-hidden="true">
+        <span>TV-MA</span>
       </div>
     </section>
   );
