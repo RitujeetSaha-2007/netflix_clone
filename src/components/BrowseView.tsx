@@ -13,6 +13,7 @@ import {
   saveProfiles,
   upsertContinueWatching,
 } from "@/lib/profile-store";
+import { getBecauseYouWatched } from "@/lib/recommendations";
 import Navbar, { type NavFilter } from "./Navbar";
 import HeroBillboard from "./HeroBillboard";
 import CategoryRow from "./CategoryRow";
@@ -20,6 +21,8 @@ import MovieCard from "./MovieCard";
 import DetailModal from "./DetailModal";
 import TrailerModal from "./TrailerModal";
 import ProfileGate from "./ProfileGate";
+import FilterBar from "./FilterBar";
+import CommandPalette from "./CommandPalette";
 import styles from "./BrowseView.module.css";
 
 interface BrowseViewProps {
@@ -57,6 +60,8 @@ export default function BrowseView({
   });
 
   const [activeFilter, setActiveFilter] = useState<NavFilter>("all");
+  const [selectedGenreId, setSelectedGenreId] = useState<number | null>(null);
+  const [commandOpen, setCommandOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [searchResults, setSearchResults] = useState<MediaItem[]>([]);
   const [searching, setSearching] = useState(false);
@@ -65,6 +70,17 @@ export default function BrowseView({
     item: MediaItem;
     trailerKey?: string | null;
   } | null>(null);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setCommandOpen((prev) => !prev);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
 
   const activeProfile = useMemo(
     () => profiles.find((p) => p.id === activeProfileId) ?? null,
@@ -186,6 +202,26 @@ export default function BrowseView({
     setTrailerState({ item, trailerKey });
   };
 
+  const allCatalogItems = useMemo(() => {
+    const kidsOnly = Boolean(activeProfile?.isKids);
+    return rows
+      .flatMap((r) => r.items)
+      .filter((item) => (!kidsOnly ? true : isKidFriendly(item)));
+  }, [activeProfile?.isKids, rows]);
+
+  const handleSurpriseMe = () => {
+    const pool =
+      selectedGenreId !== null
+        ? allCatalogItems.filter((item) =>
+            item.genre_ids.includes(selectedGenreId)
+          )
+        : allCatalogItems;
+    const targetPool = pool.length > 0 ? pool : allCatalogItems;
+    if (targetPool.length === 0) return;
+    const pick = targetPool[Math.floor(Math.random() * targetPool.length)];
+    handlePlay(pick);
+  };
+
   const visibleRows = useMemo(() => {
     const kidsOnly = Boolean(activeProfile?.isKids);
 
@@ -195,15 +231,21 @@ export default function BrowseView({
         items: row.items.filter((item) => {
           if (kidsOnly && !isKidFriendly(item)) return false;
           if (activeFilter === "tv" || activeFilter === "movie") {
-            return item.media_type === activeFilter;
+            if (item.media_type !== activeFilter) return false;
+          }
+          if (selectedGenreId !== null) {
+            if (!item.genre_ids.includes(selectedGenreId)) return false;
           }
           return true;
         }),
       }))
       .filter((row) => row.items.length > 0);
 
+    const extraRows: CategoryRowType[] = [];
+
     if (
       activeFilter === "all" &&
+      selectedGenreId === null &&
       profileState.continueWatching.length > 0 &&
       activeProfile
     ) {
@@ -212,19 +254,39 @@ export default function BrowseView({
         .filter((item) => (!kidsOnly ? true : isKidFriendly(item)));
 
       if (cwItems.length > 0) {
-        return [
-          {
-            id: "continue-watching",
-            title: `Continue Watching for ${activeProfile.name}`,
-            items: cwItems,
-          },
-          ...baseRows,
-        ];
+        extraRows.push({
+          id: "continue-watching",
+          title: `Continue Watching for ${activeProfile.name}`,
+          items: cwItems,
+        });
       }
     }
 
-    return baseRows;
-  }, [activeFilter, activeProfile, profileState.continueWatching, rows]);
+    if (activeFilter === "all" && selectedGenreId === null) {
+      const seed =
+        profileState.continueWatching[0]?.item ?? profileState.myList[0];
+      if (seed) {
+        const recs = getBecauseYouWatched(seed, allCatalogItems, 8);
+        if (recs.length > 0) {
+          extraRows.push({
+            id: "because-you-watched",
+            title: `Because You Watched ${seed.title}`,
+            items: recs,
+          });
+        }
+      }
+    }
+
+    return [...extraRows, ...baseRows];
+  }, [
+    activeFilter,
+    activeProfile,
+    allCatalogItems,
+    profileState.continueWatching,
+    profileState.myList,
+    rows,
+    selectedGenreId,
+  ]);
 
   const progressByKey = useMemo(() => {
     const map: Record<string, number> = {};
@@ -344,6 +406,13 @@ export default function BrowseView({
                 />
 
                 <div className={styles.rowsContainer}>
+                  <FilterBar
+                    selectedGenreId={selectedGenreId}
+                    onSelectGenre={setSelectedGenreId}
+                    onSurpriseMe={handleSurpriseMe}
+                    onOpenCommandPalette={() => setCommandOpen(true)}
+                  />
+
                   {visibleRows.map((row) => (
                     <CategoryRow
                       key={row.id}
@@ -366,6 +435,18 @@ export default function BrowseView({
           </>
         )}
       </main>
+
+      {commandOpen && (
+        <CommandPalette
+          items={allCatalogItems}
+          profiles={profiles}
+          activeProfile={activeProfile}
+          onClose={() => setCommandOpen(false)}
+          onSelectMedia={handleSelect}
+          onSurpriseMe={handleSurpriseMe}
+          onSwitchProfile={handleSelectProfile}
+        />
+      )}
 
       {detailItem && (
         <DetailModal
