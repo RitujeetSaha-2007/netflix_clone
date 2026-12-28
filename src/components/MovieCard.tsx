@@ -15,6 +15,7 @@ interface MovieCardProps {
   onSelect: (item: MediaItem) => void;
   onPlay: (item: MediaItem) => void;
   onToggleList: (item: MediaItem) => void;
+  onHover?: (item: MediaItem | null) => void;
 }
 
 export default function MovieCard({
@@ -25,6 +26,7 @@ export default function MovieCard({
   onSelect,
   onPlay,
   onToggleList,
+  onHover,
 }: MovieCardProps) {
   const [liked, setLiked] = useState(false);
 
@@ -42,7 +44,17 @@ export default function MovieCard({
   return (
     <article
       className={`${styles.card} ${rankNumber ? styles.rankedCard : ""}`}
+      onMouseEnter={() => onHover?.(item)}
+      onMouseLeave={() => onHover?.(null)}
     >
+      {imageUrl && (
+        <div
+          className={styles.ambilight}
+          style={{ backgroundImage: `url(${imageUrl})` }}
+          aria-hidden="true"
+        />
+      )}
+
       {rankNumber !== undefined && (
         <span className={styles.rankNumber} aria-hidden="true">
           {rankNumber}
