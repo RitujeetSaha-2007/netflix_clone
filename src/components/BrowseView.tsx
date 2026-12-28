@@ -226,6 +226,14 @@ export default function BrowseView({
     return baseRows;
   }, [activeFilter, activeProfile, profileState.continueWatching, rows]);
 
+  const progressByKey = useMemo(() => {
+    const map: Record<string, number> = {};
+    for (const entry of profileState.continueWatching) {
+      map[`${entry.item.media_type}-${entry.item.id}`] = entry.progressPercent;
+    }
+    return map;
+  }, [profileState.continueWatching]);
+
   const filteredSearchResults = useMemo(() => {
     if (!activeProfile?.isKids) return searchResults;
     return searchResults.filter(isKidFriendly);
@@ -342,6 +350,10 @@ export default function BrowseView({
                       id={row.id}
                       title={row.title}
                       items={row.items}
+                      ranked={row.id === "top-rated"}
+                      progressByKey={
+                        row.id === "continue-watching" ? progressByKey : undefined
+                      }
                       isInMyList={isInMyList}
                       onSelect={handleSelect}
                       onPlay={handlePlay}
@@ -377,10 +389,30 @@ export default function BrowseView({
       )}
 
       <footer className={styles.footer}>
-        <p>
-          StreamFlix Portfolio Project · Built with Next.js, TypeScript &amp; TMDB
-          {usingFallback ? " (Offline Demo Catalog Active)" : ""}
-        </p>
+        <div className={styles.footerInner}>
+          <p className={styles.footerBrand}>STREAMFLIX</p>
+          <div className={styles.footerLinks}>
+            <span>Audio &amp; Subtitles</span>
+            <span>Media Center</span>
+            <span>Privacy</span>
+            <span>Contact Us</span>
+            <span>Help Center</span>
+            <span>Terms of Use</span>
+            <span>Cookie Preferences</span>
+            <a
+              href="https://github.com/RitujeetSaha-2007/netflix_clone"
+              target="_blank"
+              rel="noopener noreferrer"
+              className={styles.footerLink}
+            >
+              GitHub Repository ↗
+            </a>
+          </div>
+          <p className={styles.footerCopy}>
+            Portfolio Project · Built with Next.js, TypeScript &amp; TMDB
+            {usingFallback ? " · Cinematic Demo Catalog" : ""}
+          </p>
+        </div>
       </footer>
     </div>
   );
