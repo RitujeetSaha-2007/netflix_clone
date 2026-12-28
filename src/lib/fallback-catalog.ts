@@ -212,8 +212,8 @@ export function getFallbackRows(): CategoryRow[] {
     {
       id: "originals",
       title: "StreamFlix Originals",
-      items: FALLBACK_ITEMS.filter((m) => m.media_type === "tv").concat(
-        FALLBACK_ITEMS.slice(0, 4)
+      items: FALLBACK_ITEMS.filter(
+        (m) => m.media_type === "tv" || m.vote_average >= 8.2
       ),
     },
     {
