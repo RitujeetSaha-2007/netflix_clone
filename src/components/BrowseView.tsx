@@ -1,13 +1,25 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import type { CategoryRow as CategoryRowType, MediaItem } from "@/types/tmdb";
+import type { ProfileState, UserProfile } from "@/types/profile";
+import {
+  DEFAULT_PROFILES,
+  loadActiveProfileId,
+  loadProfileState,
+  loadProfiles,
+  saveActiveProfileId,
+  saveProfileState,
+  saveProfiles,
+  upsertContinueWatching,
+} from "@/lib/profile-store";
 import Navbar, { type NavFilter } from "./Navbar";
 import HeroBillboard from "./HeroBillboard";
 import CategoryRow from "./CategoryRow";
 import MovieCard from "./MovieCard";
 import DetailModal from "./DetailModal";
 import TrailerModal from "./TrailerModal";
+import ProfileGate from "./ProfileGate";
 import styles from "./BrowseView.module.css";
 
 interface BrowseViewProps {
@@ -16,21 +28,84 @@ interface BrowseViewProps {
   usingFallback: boolean;
 }
 
+const subscribeNoop = () => () => {};
+const KIDS_BLOCKED_GENRES = new Set([27, 80]);
+
+function isKidFriendly(item: MediaItem): boolean {
+  if (item.adult) return false;
+  return !item.genre_ids.some((g) => KIDS_BLOCKED_GENRES.has(g));
+}
+
 export default function BrowseView({
   featured,
   rows,
   usingFallback,
 }: BrowseViewProps) {
+  const isClient = useSyncExternalStore(
+    subscribeNoop,
+    () => true,
+    () => false
+  );
+
+  const [profiles, setProfiles] = useState<UserProfile[]>(() => loadProfiles());
+  const [activeProfileId, setActiveProfileId] = useState<string | null>(() =>
+    loadActiveProfileId()
+  );
+  const [profileState, setProfileState] = useState<ProfileState>(() => {
+    const id = loadActiveProfileId();
+    return id ? loadProfileState(id) : { myList: [], continueWatching: [] };
+  });
+
   const [activeFilter, setActiveFilter] = useState<NavFilter>("all");
   const [searchQuery, setSearchQuery] = useState("");
   const [searchResults, setSearchResults] = useState<MediaItem[]>([]);
   const [searching, setSearching] = useState(false);
-  const [myList, setMyList] = useState<MediaItem[]>([]);
   const [detailItem, setDetailItem] = useState<MediaItem | null>(null);
   const [trailerState, setTrailerState] = useState<{
     item: MediaItem;
     trailerKey?: string | null;
   } | null>(null);
+
+  const activeProfile = useMemo(
+    () => profiles.find((p) => p.id === activeProfileId) ?? null,
+    [profiles, activeProfileId]
+  );
+
+  const handleSelectProfile = (profile: UserProfile) => {
+    setActiveProfileId(profile.id);
+    saveActiveProfileId(profile.id);
+    setProfileState(loadProfileState(profile.id));
+    setActiveFilter("all");
+    setSearchQuery("");
+  };
+
+  const handleAddProfile = (
+    name: string,
+    avatarGradient: string,
+    isKids: boolean
+  ) => {
+    const created: UserProfile = {
+      id: `profile-${Date.now()}`,
+      name,
+      avatarGradient,
+      isKids,
+    };
+    const next = [...profiles, created];
+    setProfiles(next);
+    saveProfiles(next);
+    handleSelectProfile(created);
+  };
+
+  const handleDeleteProfile = (profileId: string) => {
+    const next = profiles.filter((p) => p.id !== profileId);
+    const safeNext = next.length > 0 ? next : DEFAULT_PROFILES;
+    setProfiles(safeNext);
+    saveProfiles(safeNext);
+    if (activeProfileId === profileId) {
+      setActiveProfileId(null);
+      saveActiveProfileId(null);
+    }
+  };
 
   const handleSearchChange = (value: string) => {
     setSearchQuery(value);
@@ -74,18 +149,24 @@ export default function BrowseView({
   }, [searchQuery]);
 
   const isInMyList = (item: MediaItem) =>
-    myList.some((m) => m.id === item.id && m.media_type === item.media_type);
+    profileState.myList.some(
+      (m) => m.id === item.id && m.media_type === item.media_type
+    );
 
   const handleToggleList = (item: MediaItem) => {
-    setMyList((prev) => {
-      const exists = prev.some(
+    if (!activeProfile) return;
+    setProfileState((prev) => {
+      const exists = prev.myList.some(
         (m) => m.id === item.id && m.media_type === item.media_type
       );
-      return exists
-        ? prev.filter(
+      const nextMyList = exists
+        ? prev.myList.filter(
             (m) => !(m.id === item.id && m.media_type === item.media_type)
           )
-        : [item, ...prev];
+        : [item, ...prev.myList];
+      const nextState = { ...prev, myList: nextMyList };
+      saveProfileState(activeProfile.id, nextState);
+      return nextState;
     });
   };
 
@@ -94,23 +175,81 @@ export default function BrowseView({
   };
 
   const handlePlay = (item: MediaItem, trailerKey?: string | null) => {
+    if (activeProfile) {
+      setProfileState((prev) => {
+        const nextContinue = upsertContinueWatching(prev.continueWatching, item);
+        const nextState = { ...prev, continueWatching: nextContinue };
+        saveProfileState(activeProfile.id, nextState);
+        return nextState;
+      });
+    }
     setTrailerState({ item, trailerKey });
   };
 
   const visibleRows = useMemo(() => {
-    if (activeFilter === "all") return rows;
-    if (activeFilter === "mylist") {
-      return myList.length > 0
-        ? [{ id: "mylist", title: "My List", items: myList }]
-        : [];
-    }
-    return rows
+    const kidsOnly = Boolean(activeProfile?.isKids);
+
+    const baseRows = rows
       .map((row) => ({
         ...row,
-        items: row.items.filter((item) => item.media_type === activeFilter),
+        items: row.items.filter((item) => {
+          if (kidsOnly && !isKidFriendly(item)) return false;
+          if (activeFilter === "tv" || activeFilter === "movie") {
+            return item.media_type === activeFilter;
+          }
+          return true;
+        }),
       }))
       .filter((row) => row.items.length > 0);
-  }, [activeFilter, myList, rows]);
+
+    if (
+      activeFilter === "all" &&
+      profileState.continueWatching.length > 0 &&
+      activeProfile
+    ) {
+      const cwItems = profileState.continueWatching
+        .map((entry) => entry.item)
+        .filter((item) => (!kidsOnly ? true : isKidFriendly(item)));
+
+      if (cwItems.length > 0) {
+        return [
+          {
+            id: "continue-watching",
+            title: `Continue Watching for ${activeProfile.name}`,
+            items: cwItems,
+          },
+          ...baseRows,
+        ];
+      }
+    }
+
+    return baseRows;
+  }, [activeFilter, activeProfile, profileState.continueWatching, rows]);
+
+  const filteredSearchResults = useMemo(() => {
+    if (!activeProfile?.isKids) return searchResults;
+    return searchResults.filter(isKidFriendly);
+  }, [activeProfile?.isKids, searchResults]);
+
+  const activeFeatured = useMemo(() => {
+    if (!activeProfile?.isKids || isKidFriendly(featured)) return featured;
+    return visibleRows[0]?.items[0] ?? featured;
+  }, [activeProfile?.isKids, featured, visibleRows]);
+
+  if (!isClient) {
+    return <div className={styles.wrapper} />;
+  }
+
+  if (!activeProfile) {
+    return (
+      <ProfileGate
+        profiles={profiles}
+        onSelectProfile={handleSelectProfile}
+        onAddProfile={handleAddProfile}
+        onDeleteProfile={handleDeleteProfile}
+      />
+    );
+  }
 
   const isSearching = searchQuery.trim().length > 0;
 
@@ -121,7 +260,14 @@ export default function BrowseView({
         onFilterChange={setActiveFilter}
         searchQuery={searchQuery}
         onSearchChange={handleSearchChange}
-        myListCount={myList.length}
+        myListCount={profileState.myList.length}
+        activeProfile={activeProfile}
+        profiles={profiles}
+        onSwitchProfile={handleSelectProfile}
+        onOpenProfileGate={() => {
+          setActiveProfileId(null);
+          saveActiveProfileId(null);
+        }}
       />
 
       <main className={styles.main}>
@@ -130,16 +276,16 @@ export default function BrowseView({
             <h1 className={styles.searchHeading}>
               {searching
                 ? `Searching for "${searchQuery}"...`
-                : `Results for "${searchQuery}" (${searchResults.length})`}
+                : `Results for "${searchQuery}" (${filteredSearchResults.length})`}
             </h1>
 
-            {!searching && searchResults.length === 0 ? (
+            {!searching && filteredSearchResults.length === 0 ? (
               <p className={styles.emptyState}>
                 No titles matched your search. Try another keyword.
               </p>
             ) : (
               <div className={styles.grid}>
-                {searchResults.map((item) => (
+                {filteredSearchResults.map((item) => (
                   <MovieCard
                     key={`search-${item.media_type}-${item.id}`}
                     item={item}
@@ -156,15 +302,17 @@ export default function BrowseView({
           <>
             {activeFilter === "mylist" ? (
               <section className={styles.searchSection}>
-                <h1 className={styles.searchHeading}>My List</h1>
-                {myList.length === 0 ? (
+                <h1 className={styles.searchHeading}>
+                  {activeProfile.name}&apos;s List
+                </h1>
+                {profileState.myList.length === 0 ? (
                   <p className={styles.emptyState}>
                     Your list is empty. Click &ldquo;+&rdquo; on any title to save
                     it here.
                   </p>
                 ) : (
                   <div className={styles.grid}>
-                    {myList.map((item) => (
+                    {profileState.myList.map((item) => (
                       <MovieCard
                         key={`mylist-${item.media_type}-${item.id}`}
                         item={item}
@@ -180,8 +328,8 @@ export default function BrowseView({
             ) : (
               <>
                 <HeroBillboard
-                  item={featured}
-                  inMyList={isInMyList(featured)}
+                  item={activeFeatured}
+                  inMyList={isInMyList(activeFeatured)}
                   onPlay={handlePlay}
                   onMoreInfo={handleSelect}
                   onToggleList={handleToggleList}
