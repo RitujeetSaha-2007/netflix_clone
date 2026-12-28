@@ -3,7 +3,8 @@
   width: clamp(205px, 20vw, 285px);
   position: relative;
   z-index: 1;
-  transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1), z-index 0s;
+  will-change: transform;
+  transition: transform 360ms cubic-bezier(0.16, 1, 0.3, 1) 60ms, z-index 0s 60ms;
 }
 
 .rankedCard {
@@ -22,6 +23,7 @@
   z-index: 1;
   user-select: none;
   flex-shrink: 0;
+  transition: transform 360ms cubic-bezier(0.16, 1, 0.3, 1) 60ms;
 }
 
 .card:hover,
@@ -40,13 +42,13 @@
   box-shadow: 0 8px 22px rgba(0, 0, 0, 0.55);
   cursor: pointer;
   z-index: 2;
-  transition: border-color var(--transition-fast), box-shadow 260ms ease;
+  transition: border-color 300ms ease, box-shadow 360ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .card:hover .shell,
 .card:focus-within .shell {
   border-color: rgba(255, 255, 255, 0.28);
-  box-shadow: 0 22px 48px rgba(0, 0, 0, 0.9);
+  box-shadow: 0 24px 52px rgba(0, 0, 0, 0.92);
 }
 
 .mediaWrap {
@@ -61,12 +63,12 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform 350ms ease, filter 220ms ease;
+  transition: transform 480ms cubic-bezier(0.16, 1, 0.3, 1), filter 320ms ease;
 }
 
 .card:hover .image {
-  transform: scale(1.04);
-  filter: brightness(0.9);
+  transform: scale(1.05);
+  filter: brightness(0.92);
 }
 
 .fallback {
@@ -134,7 +136,7 @@
     rgba(14, 14, 14, 0.96) 100%
   );
   pointer-events: none;
-  transition: opacity var(--transition-fast);
+  transition: opacity 280ms ease;
 }
 
 .restingTitle {
@@ -178,23 +180,33 @@
   background-color: var(--brand-red);
 }
 
-/* Netflix-style Info Drawer revealed on hover */
+/* Netflix-style Info Drawer revealed on hover via smooth grid-template-rows */
 .hoverDrawer {
-  max-height: 0;
+  display: grid;
+  grid-template-rows: 0fr;
   opacity: 0;
+  background: linear-gradient(180deg, #1a1a1a 0%, #141414 100%);
+  transition: grid-template-rows 340ms cubic-bezier(0.16, 1, 0.3, 1) 60ms,
+    opacity 260ms ease 80ms;
+}
+
+.drawerInner {
   overflow: hidden;
   padding: 0 0.8rem;
-  background: linear-gradient(180deg, #1a1a1a 0%, #141414 100%);
   display: flex;
   flex-direction: column;
   gap: 0.45rem;
-  transition: max-height 240ms ease, opacity 200ms ease, padding 240ms ease;
+  transition: padding 340ms cubic-bezier(0.16, 1, 0.3, 1) 60ms;
 }
 
 .card:hover .hoverDrawer,
 .card:focus-within .hoverDrawer {
-  max-height: 120px;
+  grid-template-rows: 1fr;
   opacity: 1;
+}
+
+.card:hover .drawerInner,
+.card:focus-within .drawerInner {
   padding: 0.65rem 0.8rem 0.75rem;
 }
 

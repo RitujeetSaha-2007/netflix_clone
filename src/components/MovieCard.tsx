@@ -117,65 +117,67 @@ export default function MovieCard({
           className={styles.hoverDrawer}
           onClick={(e) => e.stopPropagation()}
         >
-          <div className={styles.actions}>
-            <button
-              type="button"
-              className={`${styles.circleBtn} ${styles.playBtn}`}
-              onClick={() => onPlay(item)}
-              aria-label={`Play ${item.title}`}
-              title="Play"
-            >
-              ▶
-            </button>
+          <div className={styles.drawerInner}>
+            <div className={styles.actions}>
+              <button
+                type="button"
+                className={`${styles.circleBtn} ${styles.playBtn}`}
+                onClick={() => onPlay(item)}
+                aria-label={`Play ${item.title}`}
+                title="Play"
+              >
+                ▶
+              </button>
 
-            <button
-              type="button"
-              className={`${styles.circleBtn} ${inMyList ? styles.activeBtn : ""}`}
-              onClick={() => onToggleList(item)}
-              aria-label={inMyList ? "Remove from My List" : "Add to My List"}
-              title={inMyList ? "Remove from My List" : "Add to My List"}
-            >
-              {inMyList ? "✓" : "+"}
-            </button>
+              <button
+                type="button"
+                className={`${styles.circleBtn} ${inMyList ? styles.activeBtn : ""}`}
+                onClick={() => onToggleList(item)}
+                aria-label={inMyList ? "Remove from My List" : "Add to My List"}
+                title={inMyList ? "Remove from My List" : "Add to My List"}
+              >
+                {inMyList ? "✓" : "+"}
+              </button>
 
-            <button
-              type="button"
-              className={`${styles.circleBtn} ${liked ? styles.activeBtn : ""}`}
-              onClick={() => setLiked((prev) => !prev)}
-              aria-label={liked ? "Unlike" : "Like"}
-              title={liked ? "Liked" : "I like this"}
-            >
-              {liked ? "♥" : "♡"}
-            </button>
+              <button
+                type="button"
+                className={`${styles.circleBtn} ${liked ? styles.activeBtn : ""}`}
+                onClick={() => setLiked((prev) => !prev)}
+                aria-label={liked ? "Unlike" : "Like"}
+                title={liked ? "Liked" : "I like this"}
+              >
+                {liked ? "♥" : "♡"}
+              </button>
 
-            <button
-              type="button"
-              className={`${styles.circleBtn} ${styles.infoBtn}`}
-              onClick={() => onSelect(item)}
-              aria-label={`More info about ${item.title}`}
-              title="More Info"
-            >
-              ⌄
-            </button>
-          </div>
-
-          <div className={styles.drawerMeta}>
-            <span className={styles.match}>{matchPercent}% Match</span>
-            <span className={styles.maturity}>16+</span>
-            <span>{year}</span>
-            <span className={styles.hdTag}>HD</span>
-          </div>
-
-          {genres.length > 0 && (
-            <div className={styles.genreRow}>
-              {genres.map((genre, i) => (
-                <span key={genre} className={styles.genreItem}>
-                  {i > 0 && <span className={styles.genreDot}>•</span>}
-                  {genre}
-                </span>
-              ))}
+              <button
+                type="button"
+                className={`${styles.circleBtn} ${styles.infoBtn}`}
+                onClick={() => onSelect(item)}
+                aria-label={`More info about ${item.title}`}
+                title="More Info"
+              >
+                ⌄
+              </button>
             </div>
-          )}
+
+            <div className={styles.drawerMeta}>
+              <span className={styles.match}>{matchPercent}% Match</span>
+              <span className={styles.maturity}>16+</span>
+              <span>{year}</span>
+              <span className={styles.hdTag}>HD</span>
+            </div>
+
+            {genres.length > 0 && (
+              <div className={styles.genreRow}>
+                {genres.map((genre, i) => (
+                  <span key={genre} className={styles.genreItem}>
+                    {i > 0 && <span className={styles.genreDot}>•</span>}
+                    {genre}
+                  </span>
+                ))}
+              </div>
+            )}
+          </div>
         </div>
       </div>
     </article>
